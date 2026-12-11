@@ -49,7 +49,7 @@ stock RodnoiCommands_ShowStats(playerid)
     return 1;
 }
 
-stock RodnoiCommands_OnPlayerCommandText(playerid, cmdtext[])
+stock RodnoiCommands_OnPlayerCommandText(playerid, const cmdtext[])
 {
     if (!RodnoiPlayer_IsConnected(playerid))
     {
