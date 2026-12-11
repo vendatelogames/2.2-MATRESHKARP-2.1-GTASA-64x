@@ -14,9 +14,14 @@ Do not assume that every desktop SA-MP plugin is compatible with the target CRMP
       gamemodes/
         rodnoi.pwn
       include/
-        README.md
+        rodnoi/
+          core.inc
+          player.inc
       sql/
+        migrations/
+          001_initial_schema.sql
         README.md
+      ARCHITECTURE.md
 
 ## Development rules
 
@@ -31,7 +36,13 @@ Do not assume that every desktop SA-MP plugin is compatible with the target CRMP
 
 ## First implementation
 
-`gamemodes/rodnoi.pwn` is only a minimal bootstrap. It confirms that the independent Pawn workspace exists; it is not yet a playable roleplay mode.
+- `gamemodes/rodnoi.pwn`: gamemode entry point and callback routing.
+- `include/rodnoi/core.inc`: core lifecycle boundary.
+- `include/rodnoi/player.inc`: player connection lifecycle boundary.
+- `sql/migrations/001_initial_schema.sql`: initial account, character and launcher-session schema.
+- `ARCHITECTURE.md`: module boundaries and authentication flow.
+
+This is a compile-oriented foundation, not yet a playable roleplay mode. Database operations, account authentication, character creation and gameplay systems remain to be implemented and tested against the selected CRMP runtime.
 
 ## Build
 
