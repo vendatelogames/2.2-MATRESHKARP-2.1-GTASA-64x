@@ -1,3 +1,27 @@
+// Release signing is loaded from an untracked keystore.properties file or environment variables.
+// Never commit a keystore or signing passwords to the repository.
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file("keystore.properties")
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
+def signingValue = { String key ->
+    System.getenv(key) ?: project.findProperty(key) ?: signingProperties.getProperty(key)
+}
+
+def releaseStoreFilePath = signingValue("RODNOI_RELEASE_STORE_FILE")
+def releaseStorePassword = signingValue("RODNOI_RELEASE_STORE_PASSWORD")
+def releaseKeyAlias = signingValue("RODNOI_RELEASE_KEY_ALIAS")
+def releaseKeyPassword = signingValue("RODNOI_RELEASE_KEY_PASSWORD")
+def releaseSigningConfigured = [
+        releaseStoreFilePath,
+        releaseStorePassword,
+        releaseKeyAlias,
+        releaseKeyPassword
+].every { it != null && !it.toString().trim().isEmpty() }
+def releaseStoreFile = releaseStoreFilePath ? rootProject.file(releaseStoreFilePath) : null
+
 /*
    - Монолог по подключению FB
    - Сначало создай тут свой ключ и создай проект и введи туда  SHA 1 и SHA 245 вроде
@@ -27,17 +51,13 @@ plugins {
 
 android {
     signingConfigs {
-        debug {
-            storeFile file('edgar.jks')
-            storePassword 'edgar333'
-            keyAlias 'key0'
-            keyPassword 'edgar333'
-        }
-        release {
-            storeFile file('edgar.jks')
-            storePassword 'edgar333'
-            keyAlias 'key0'
-            keyPassword 'edgar333'//создаем новый ключ потом узнаем ша1
+        if (releaseSigningConfigured) {
+            release {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
     compileSdk 34
@@ -85,7 +105,6 @@ android {
             minifyEnabled false
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
         }
         release {
             firebaseCrashlytics {
@@ -101,7 +120,12 @@ android {
             jniDebuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            } else {
+                // The release task is guarded below and will fail before packaging.
+                signingConfig null
+            }
         }
         all{
             multiDexEnabled true
@@ -173,4 +197,23 @@ dependencies {
 
     implementation "com.joom.paranoid:paranoid-gradle-plugin:0.3.14"
     implementation 'com.bytedance.android:shadowhook:1.0.9'
+}
+
+tasks.register("verifyReleaseSigningConfig") {
+    doLast {
+        if (!releaseSigningConfigured) {
+            throw new GradleException(
+                    "Release signing is not configured. Add keystore.properties locally or set RODNOI_RELEASE_* environment variables."
+            )
+        }
+        if (releaseStoreFile == null || !releaseStoreFile.isFile()) {
+            throw new GradleException("Release keystore file was not found at the configured path.")
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == "packageRelease" || task.name == "bundleRelease") {
+        task.dependsOn("verifyReleaseSigningConfig")
+    }
 }
