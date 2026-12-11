@@ -33,6 +33,9 @@ jobs:
           $Destination = Join-Path $env:RUNNER_TEMP "open.mp-server"
           $Url = "https://github.com/openmultiplayer/open.mp/releases/download/$Version/open.mp-win-x86.zip"
           Invoke-WebRequest -Uri $Url -OutFile $Archive
+          $ExpectedSha256 = "DB44B6CEDC78E79FA4C7470EC81186AD9E880AD34529AE78FDDFEA70EC603223"
+          $ActualSha256 = (Get-FileHash -Path $Archive -Algorithm SHA256).Hash.ToUpperInvariant()
+          if ($ActualSha256 -ne $ExpectedSha256) { throw "open.mp release archive SHA-256 mismatch." }
           Expand-Archive -Path $Archive -DestinationPath $Destination -Force
           $PawnCompiler = Get-ChildItem -Path $Destination -Recurse -Filter "pawncc.exe" | Select-Object -First 1
           if (-not $PawnCompiler) {
@@ -58,6 +61,23 @@ jobs:
           if ($Config.pawn.main_scripts.Count -ne 1 -or $Config.pawn.main_scripts[0] -ne "launcher_smoke 1") { throw "Smoke config must load launcher_smoke only." }
           if ($Config.pawn.legacy_plugins.Count -ne 0) { throw "The first compatibility test must not load third-party plugins." }
           Write-Host "PASS: open.mp smoke configuration is valid."
+
+          $SetupScript = Get-Content "./server-mod/setup-smoke-server.ps1" -Raw
+          $HashMatch = [regex]::Match($SetupScript, '\$ExpectedSha256\s*=\s*"([A-F0-9\s]+)"')
+          if (-not $HashMatch.Success) { throw "Pinned archive checksum is missing from setup script." }
+          $SetupHash = $HashMatch.Groups[1].Value -replace "\s", ""
+          if ($SetupHash -ne $ExpectedSha256) { throw "Setup script checksum differs from the official pinned package checksum." }
+
+          Get-ChildItem "./server-mod" -Recurse -Filter "*.ps1" | ForEach-Object {
+            $Tokens = $null
+            $ParseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$Tokens, [ref]$ParseErrors) | Out-Null
+            if ($ParseErrors.Count -gt 0) {
+              $ParseErrors | Format-List | Out-String | Write-Host
+              throw "PowerShell syntax validation failed: $($_.FullName)"
+            }
+          }
+          Write-Host "PASS: PowerShell scripts parse without syntax errors."
 
       - name: Compile smoke-test and main gamemode
         shell: pwsh
