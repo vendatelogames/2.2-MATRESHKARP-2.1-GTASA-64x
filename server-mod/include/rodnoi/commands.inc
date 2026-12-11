@@ -15,7 +15,7 @@ stock RodnoiCommands_ShowHelp(playerid)
         DIALOG_RODNOI_HELP,
         DIALOG_STYLE_MSGBOX,
         "RODNOI RP | Commands",
-        "/help - show this window\n/stats - show your test profile\n/id - show your player ID\n/spawn - return to the starter spawn",
+        "/help - show this window\n/stats - show your test profile\n/id - show your player ID\n/spawn - return to the starter spawn\n/me [action] - local roleplay action\n/do [description] - local scene description\n/b [message] - local OOC message",
         "Close",
         ""
     );
