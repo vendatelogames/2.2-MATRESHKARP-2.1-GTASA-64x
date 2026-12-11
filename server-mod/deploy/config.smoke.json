@@ -23,7 +23,7 @@
   },
   "logging": {
     "enable": true,
-    "file": "logs/rodnoi-smoke.log",
+    "file": "rodnoi-smoke.log",
     "use_prefix": true,
     "use_timestamp": true,
     "log_queries": false,
