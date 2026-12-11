@@ -1,6 +1,8 @@
 #include <open.mp>
 #include <rodnoi/core>
 #include <rodnoi/player>
+#include <rodnoi/world>
+#include <rodnoi/commands>
 
 #define RODNOI_GAMEMODE_NAME "RODNOI RP | Development"
 
@@ -22,6 +24,8 @@ public OnGameModeInit()
     EnableStuntBonusForAll(false);
 
     RodnoiCore_Init();
+    RodnoiWorld_Init();
+
     print("[RODNOI] Development gamemode loaded.");
     return 1;
 }
@@ -42,5 +46,22 @@ public OnPlayerConnect(playerid)
 public OnPlayerDisconnect(playerid, reason)
 {
     RodnoiPlayer_OnDisconnect(playerid, reason);
+    return 1;
+}
+
+public OnPlayerSpawn(playerid)
+{
+    RodnoiWorld_OnPlayerSpawn(playerid);
+    return 1;
+}
+
+public OnPlayerCommandText(playerid, cmdtext[])
+{
+    if (RodnoiCommands_OnPlayerCommandText(playerid, cmdtext))
+    {
+        return 1;
+    }
+
+    SendClientMessage(playerid, 0xE6B8B8FF, "Unknown command. Use /help.");
     return 1;
 }
