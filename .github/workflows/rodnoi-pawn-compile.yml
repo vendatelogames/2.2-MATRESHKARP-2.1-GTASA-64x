@@ -50,10 +50,12 @@ jobs:
           }
           "PAWN_COMPILER=$($PawnCompiler.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
           "OPENMP_INCLUDE=$RuntimeInclude" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "RODNOI_EXPECTED_OPENMP_SHA256=$ExpectedSha256" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Validate smoke server configuration
         shell: pwsh
         run: |
+          $ExpectedSha256 = $env:RODNOI_EXPECTED_OPENMP_SHA256
           $Config = Get-Content "./server-mod/deploy/config.smoke.json" -Raw | ConvertFrom-Json
           if ($Config.network.allow_037_clients -ne $true) { throw "SA-MP 0.3.7 compatibility must be enabled." }
           if ($Config.network.use_omp_encryption -ne $false) { throw "The bundled legacy client test requires the default non-OMP encryption path." }
