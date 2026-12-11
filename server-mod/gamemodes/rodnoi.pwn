@@ -55,6 +55,12 @@ public OnPlayerSpawn(playerid)
     return 1;
 }
 
+public OnPlayerText(playerid, text[])
+{
+    RodnoiChat_OnPlayerText(playerid, text);
+    return 0;
+}
+
 public OnPlayerCommandText(playerid, cmdtext[])
 {
     if (RodnoiCommands_OnPlayerCommandText(playerid, cmdtext))
