@@ -34,7 +34,7 @@
 
 3. Собрать Release APK с обоими сертификатами из lineage. Старый signer нужен для совместимости с API 26–27, новый signer используется на поддерживаемых версиях Android:
 
-    .\scripts\build-release.ps1 -KeystorePath C:\rodnoi-secrets\rodnoi-release.jks -LineagePath C:\rodnoi-secrets\rodnoi-lineage.bin
+    .\scripts\build-release.ps1 -OldKeystorePath C:\rodnoi-secrets\legacy-release.jks -NewKeystorePath C:\rodnoi-secrets\rodnoi-release.jks -LineagePath C:\rodnoi-secrets\rodnoi-lineage.bin
 
 4. Проверить сертификат, lineage и SHA-256 итогового APK. Проверить установку поверх старой версии и отдельно чистую установку.
 
