@@ -1,12 +1,12 @@
 # RODNOI RP — server gamemode
 
-This directory is the independent server-side codebase for the new RODNOI RP gamemode. It is deliberately separate from the Android launcher module. Android Gradle does not compile or package this directory.
+This directory contains the new server-side Pawn gamemode. It is separate from the Android app. Gradle does not compile or package this directory.
 
-## Current target
+## Target
 
-A Pawn-based SA-MP/CRMP server gamemode. Before selecting the exact runtime, verify the server binary, client protocol, Pawn compiler version, and plugin ABI against the mobile client already shipped with the launcher.
+The bundled Android game client is based on SA-MP 0.3.7 and uses a RakNet networking client. The initial runtime candidate is open.mp with 0.3.7 compatibility enabled. This is a test target, not yet a production-verified selection.
 
-Do not assume that every desktop SA-MP plugin is compatible with the target CRMP server.
+Read [COMPATIBILITY.md](COMPATIBILITY.md) before choosing server binaries or third-party plugins. Do not assume a generic desktop SA-MP/CRMP plugin is compatible with every runtime or ABI.
 
 ## Structure
 
@@ -20,30 +20,32 @@ Do not assume that every desktop SA-MP plugin is compatible with the target CRMP
       sql/
         migrations/
           001_initial_schema.sql
-        README.md
       ARCHITECTURE.md
+      COMPATIBILITY.md
 
 ## Development rules
 
-- Build a modular gamemode, not one giant Pawn file.
-- Keep account, character, economy, inventory, vehicles, jobs, factions, property, administration and logging systems independent.
-- Use parameterized MySQL queries and asynchronous database operations where the selected MySQL plugin supports them.
-- Never store plaintext passwords.
-- Never send account passwords to the game process in launch arguments.
-- Treat launcher sessions as short-lived, revocable tokens validated by the server.
+- Keep account, character, economy, inventory, vehicles, jobs, factions, property, administration and logging as independent modules.
+- Use parameterized MySQL queries and asynchronous database operations where supported by the selected plugin.
+- Never store plaintext passwords or log passwords/session tokens.
+- The current launcher-to-game JNI boundary does not pass a web/launcher account token. The first MVP uses standard in-game server dialogs for account login and registration.
+- Treat the RakNet server password and the RODNOI account password as different credentials.
 - Keep schema changes as versioned SQL migrations.
-- Add a feature only after its data model, server callbacks, permissions and failure cases are defined.
+- Add third-party includes/plugins only after the target server runtime and plugin ABI are fixed.
 
-## First implementation
+## Current implementation
 
 - `gamemodes/rodnoi.pwn`: gamemode entry point and callback routing.
 - `include/rodnoi/core.inc`: core lifecycle boundary.
 - `include/rodnoi/player.inc`: player connection lifecycle boundary.
-- `sql/migrations/001_initial_schema.sql`: initial account, character and launcher-session schema.
-- `ARCHITECTURE.md`: module boundaries and authentication flow.
+- `sql/migrations/001_initial_schema.sql`: initial account, character and future launcher-session schema.
+- `COMPATIBILITY.md`: client protocol contract and test matrix.
+- `ARCHITECTURE.md`: module boundaries and authentication plan.
 
-This is a compile-oriented foundation, not yet a playable roleplay mode. Database operations, account authentication, character creation and gameplay systems remain to be implemented and tested against the selected CRMP runtime.
+This is a small development foundation, not yet a playable roleplay mode. It has not yet been compiled against the final runtime or tested from the bundled Android client.
 
 ## Build
 
-Compile the gamemode using the Pawn compiler supplied for the selected server runtime and the matching `a_samp.inc`. The Android launcher repository currently does not include the server binary, Pawn compiler or server plugin set, so a verified server build is not claimed yet.
+Compile with the Pawn compiler and matching includes supplied by the selected server runtime. Add `server-mod/include` to the compiler include path for the project-owned `rodnoi` includes. Do not copy plugin binaries from unrelated server distributions.
+
+The current repository does not include a verified server binary, Pawn compiler or production plugin set, so no successful server build is claimed yet.
