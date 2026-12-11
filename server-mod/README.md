@@ -20,6 +20,8 @@ Read [COMPATIBILITY.md](COMPATIBILITY.md) before choosing server binaries or thi
       sql/
         migrations/
           001_initial_schema.sql
+      tests/
+        launcher_smoke.pwn
       ARCHITECTURE.md
       COMPATIBILITY.md
 
@@ -39,7 +41,9 @@ Read [COMPATIBILITY.md](COMPATIBILITY.md) before choosing server binaries or thi
 - `include/rodnoi/core.inc`: core lifecycle boundary.
 - `include/rodnoi/player.inc`: player connection lifecycle boundary.
 - `sql/migrations/001_initial_schema.sql`: initial account, character and future launcher-session schema.
-- `COMPATIBILITY.md`: client protocol contract and test matrix.\n- `tests/launcher_smoke.pwn`: temporary, plugin-free client dialog/spawn/chat smoke test.\n- `tests/README.md`: test execution sequence.
+- `COMPATIBILITY.md`: client protocol contract and test matrix.
+- `tests/launcher_smoke.pwn`: temporary, plugin-free client dialog/spawn/chat smoke test.
+- `tests/README.md`: test execution sequence.
 - `ARCHITECTURE.md`: module boundaries and authentication plan.
 
 This is a small development foundation, not yet a playable roleplay mode. It has not yet been compiled against the final runtime or tested from the bundled Android client.
