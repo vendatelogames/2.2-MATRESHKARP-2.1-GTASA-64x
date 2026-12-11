@@ -2,54 +2,58 @@
 
 This directory contains the new server-side Pawn gamemode. It is separate from the Android app. Gradle does not compile or package this directory.
 
-## Target
+## Client target
 
-The bundled Android game client is based on SA-MP 0.3.7 and uses a RakNet networking client. The initial runtime candidate is open.mp with 0.3.7 compatibility enabled. This is a test target, not yet a production-verified selection.
+The bundled Android game client identifies as SA-MP 0.3.7 and uses RakNet. The first isolated server candidate is open.mp v1.6.7.3218 with 0.3.7 clients explicitly allowed. This is a compatibility-test target, not yet a production-verified runtime.
 
-Read [COMPATIBILITY.md](COMPATIBILITY.md) before choosing server binaries or third-party plugins. Do not assume a generic desktop SA-MP/CRMP plugin is compatible with every runtime or ABI.
+Read [COMPATIBILITY.md](COMPATIBILITY.md) before selecting server binaries or third-party plugins. Do not assume a generic desktop SA-MP/CRMP plugin is compatible with this mobile client.
+
+## First validation
+
+GitHub Actions compiles both Pawn entry points against the pinned open.mp compiler and treats warnings as errors. The workflow uploads temporary AMX test artifacts; it does not create a production server or publish a launcher APK.
+
+For a local Windows test package, run the bootstrap in an empty, separate folder:
+
+    .\\server-mod\\setup-smoke-server.ps1 -DestinationPath D:\\RODNOI-SMOKE
+
+The script downloads the official open.mp archive, verifies its SHA-256, compiles the test and main gamemode, extracts an isolated server, backs up the package's default config, and installs the smoke-test config and AMX. Review the configuration before starting the server.
+
+See [tests/README.md](tests/README.md) for the phone test sequence.
 
 ## Structure
 
     server-mod/
-      gamemodes/
-        rodnoi.pwn
-      include/
-        rodnoi/
-          core.inc
-          player.inc
-      sql/
-        migrations/
-          001_initial_schema.sql
-      tests/
-        launcher_smoke.pwn
+      gamemodes/rodnoi.pwn
+      include/rodnoi/core.inc
+      include/rodnoi/player.inc
+      sql/migrations/001_initial_schema.sql
+      tests/launcher_smoke.pwn
+      deploy/config.smoke.json
+      deploy/prepare-smoke-server.ps1
+      compile-pawn.ps1
+      setup-smoke-server.ps1
       ARCHITECTURE.md
       COMPATIBILITY.md
 
 ## Development rules
 
-- Keep account, character, economy, inventory, vehicles, jobs, factions, property, administration and logging as independent modules.
+- Keep accounts, characters, economy, inventory, vehicles, jobs, factions, property, administration and logging as independent modules.
 - Use parameterized MySQL queries and asynchronous database operations where supported by the selected plugin.
 - Never store plaintext passwords or log passwords/session tokens.
-- The current launcher-to-game JNI boundary does not pass a web/launcher account token. The first MVP uses standard in-game server dialogs for account login and registration.
+- The current launcher-to-game JNI boundary does not pass a Firebase/web-session token. The first MVP uses standard in-game server dialogs for account login and registration.
 - Treat the RakNet server password and the RODNOI account password as different credentials.
 - Keep schema changes as versioned SQL migrations.
 - Add third-party includes/plugins only after the target server runtime and plugin ABI are fixed.
 
-## Current implementation
+## Current implementation status
 
-- `gamemodes/rodnoi.pwn`: gamemode entry point and callback routing.
-- `include/rodnoi/core.inc`: core lifecycle boundary.
-- `include/rodnoi/player.inc`: player connection lifecycle boundary.
-- `sql/migrations/001_initial_schema.sql`: initial account, character and future launcher-session schema.
-- `COMPATIBILITY.md`: client protocol contract and test matrix.
-- `tests/launcher_smoke.pwn`: temporary, plugin-free client dialog/spawn/chat smoke test.
-- `tests/README.md`: test execution sequence.
-- `ARCHITECTURE.md`: module boundaries and authentication plan.
-
-This is a small development foundation, not yet a playable roleplay mode. It has not yet been compiled against the final runtime or tested from the bundled Android client.
+- The minimal modular gamemode and the client smoke-test gamemode compile cleanly against open.mp v1.6.7.3218 in the passing CI run.
+- No database adapter or roleplay systems are enabled yet.
+- No successful Android client-to-server session has been recorded; that requires a reachable test host and phone test.
+- No production server, signed APK or launcher host change has been made.
 
 ## Build
 
-Compile with the Pawn compiler and matching includes supplied by the selected server runtime. Add `server-mod/include` to the compiler include path for the project-owned `rodnoi` includes. Do not copy plugin binaries from unrelated server distributions.
+Run `server-mod/compile-pawn.ps1` with the `pawncc.exe` and `open.mp.inc` from the pinned open.mp server package. The script fails on warnings when `-TreatWarningsAsErrors` is used.
 
-The current repository does not include a verified server binary, Pawn compiler or production plugin set, so no successful server build is claimed yet.
+The server remains a development candidate until the exact Android APK passes the connection, dialog, spawn, chat and sync tests in [COMPATIBILITY.md](COMPATIBILITY.md).
