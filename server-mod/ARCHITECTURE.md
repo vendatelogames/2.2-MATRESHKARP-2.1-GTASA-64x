@@ -19,7 +19,8 @@ The active gamemode entry point is `gamemodes/rodnoi.pwn`. It currently loads th
 - `core.inc`: server lifecycle boundary.
 - `player.inc`: session-only connected state, level, experience, cash, bank and skin fields. Values reset on disconnect.
 - `world.inc`: temporary Los Santos starter spawn with two default skins; health, armour, interior and virtual world are initialized on spawn.
-- `commands.inc`: `/help`, `/stats`, `/id` and `/spawn`.
+- `chat.inc`: 25-metre local text chat plus `/me`, `/do` and `/b` roleplay/OOC actions.
+- `commands.inc`: `/help`, `/stats`, `/id` and `/spawn`, with RP chat actions routed to the chat module.
 
 This is a development foundation, not a finished account/economy implementation. The player profile is deliberately non-persistent and displays a notice to the player. The permanent account and character layers must be added only after the database connection and password-hashing implementation are selected and tested.
 
