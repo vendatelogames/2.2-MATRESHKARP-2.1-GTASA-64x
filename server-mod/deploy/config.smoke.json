@@ -1,0 +1,43 @@
+{
+  "name": "RODNOI RP | Client Compatibility Test",
+  "language": "Russian",
+  "announce": false,
+  "website": "",
+  "network": {
+    "allow_037_clients": true,
+    "use_omp_encryption": false,
+    "port": 2093
+  },
+  "max_players": 50,
+  "pawn": {
+    "main_scripts": [
+      "launcher_smoke 1"
+    ],
+    "side_scripts": [],
+    "legacy_plugins": []
+  },
+  "rcon": {
+    "enable": false,
+    "allow_teleport": false,
+    "password": "REPLACE_BEFORE_ENABLING_RCON"
+  },
+  "logging": {
+    "enable": true,
+    "file": "logs/rodnoi-smoke.log",
+    "use_prefix": true,
+    "use_timestamp": true,
+    "log_queries": false,
+    "log_deaths": true
+  },
+  "game": {
+    "mode": "RODNOI RP | Compatibility Test",
+    "map": "San Andreas",
+    "gravity": 0.008,
+    "time": 12,
+    "weather": 10,
+    "use_nametags": true,
+    "use_nametag_los": true,
+    "use_stunt_bonuses": false,
+    "use_zone_names": false
+  }
+}
