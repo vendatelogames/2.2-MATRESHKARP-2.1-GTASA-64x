@@ -12,6 +12,17 @@ Use open.mp as the first isolated compatibility-test candidate with SA-MP 0.3.7 
 
 If this client rejects the open.mp handshake or differs on custom client extensions, compare against the matching SA-MP 0.3.7 server runtime and document the first failing packet/RPC. Do not patch the launcher just to make the test pass without first identifying the protocol mismatch.
 
+## Current implemented development layer
+
+The active gamemode entry point is `gamemodes/rodnoi.pwn`. It currently loads these project includes:
+
+- `core.inc`: server lifecycle boundary.
+- `player.inc`: session-only connected state, level, experience, cash, bank and skin fields. Values reset on disconnect.
+- `world.inc`: temporary Los Santos starter spawn with two default skins; health, armour, interior and virtual world are initialized on spawn.
+- `commands.inc`: `/help`, `/stats`, `/id` and `/spawn`.
+
+This is a development foundation, not a finished account/economy implementation. The player profile is deliberately non-persistent and displays a notice to the player. The permanent account and character layers must be added only after the database connection and password-hashing implementation are selected and tested.
+
 ## Module boundaries
 
 - `core`: startup, configuration, shared constants and lifecycle.
