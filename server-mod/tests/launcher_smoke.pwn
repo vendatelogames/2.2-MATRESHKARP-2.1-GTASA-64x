@@ -15,9 +15,9 @@ public OnGameModeInit()
         0,
         1481.0, -1771.0, 18.8,
         0.0,
-        0, 0,
-        0, 0,
-        0, 0
+        t_WEAPON:0, 0,
+        t_WEAPON:0, 0,
+        t_WEAPON:0, 0
     );
 
     print("[RODNOI TEST] Waiting for Android SA-MP 0.3.7 client.");
