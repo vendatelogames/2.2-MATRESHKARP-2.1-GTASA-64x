@@ -95,8 +95,9 @@ jobs:
           retention-days: 7
 
   validate-linux-bootstrap:
-    name: Validate Linux smoke-server bootstrap
+    name: Validate Linux smoke-server bootstrap end to end
     runs-on: ubuntu-latest
+    needs: compile-pawn
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -114,20 +115,38 @@ jobs:
             .pawn.legacy_plugins == [] and
             .rcon.enable == false
           ' server-mod/deploy/config.smoke.json >/dev/null
-          echo "PASS: Linux bootstrap syntax and smoke configuration are valid."
+          EXPECTED_SHA256="0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329"
+          grep -Fq "$EXPECTED_SHA256" server-mod/deploy/setup-smoke-server-linux.sh
+          echo "PASS: Linux bootstrap syntax, release pin and smoke configuration are valid."
 
-      - name: Verify pinned official Linux archive
+      - name: Download compiled smoke-test AMX
+        uses: actions/download-artifact@v4
+        with:
+          name: rodnoi-pawn-amx
+          path: ${{ runner.temp }}/rodnoi-pawn-amx
+
+      - name: Prepare isolated Linux smoke server
         shell: bash
         run: |
           set -Eeuo pipefail
-          VERSION="v1.6.7.3218"
-          ASSET="open.mp-linux-x86.tar.gz"
-          EXPECTED_SHA256="0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329"
-          URL="https://github.com/openmultiplayer/open.mp/releases/download/$VERSION/$ASSET"
-          ARCHIVE="$RUNNER_TEMP/$ASSET"
-          curl --fail --location --retry 3 --retry-delay 1 "$URL" --output "$ARCHIVE"
-          printf '%s  %s\n' "$EXPECTED_SHA256" "$ARCHIVE" | sha256sum --check -
-          grep -Fq "$EXPECTED_SHA256" server-mod/deploy/setup-smoke-server-linux.sh
-          tar -tzf "$ARCHIVE" > "$RUNNER_TEMP/openmp-linux-files.txt"
-          grep -Eq '(^|/)omp-server$' "$RUNNER_TEMP/openmp-linux-files.txt"
-          echo "PASS: official Linux archive digest and server executable path verified."
+          DESTINATION="$RUNNER_TEMP/rodnoi-linux-smoke"
+          AMX_PATH="$RUNNER_TEMP/rodnoi-pawn-amx/launcher_smoke.amx"
+          test -s "$AMX_PATH"
+          test ! -e "$DESTINATION"
+
+          bash server-mod/deploy/setup-smoke-server-linux.sh "$DESTINATION" "$AMX_PATH"
+
+          SERVER_BINARY="$(find "$DESTINATION" -type f -name omp-server -print -quit)"
+          test -n "$SERVER_BINARY"
+          test -x "$SERVER_BINARY"
+          SERVER_ROOT="$(dirname -- "$SERVER_BINARY")"
+          test -s "$SERVER_ROOT/gamemodes/launcher_smoke.amx"
+          cmp "$AMX_PATH" "$SERVER_ROOT/gamemodes/launcher_smoke.amx"
+          jq -e '
+            .network.allow_037_clients == true and
+            .network.use_omp_encryption == false and
+            .network.port == 2093 and
+            .pawn.main_scripts == ["launcher_smoke 1"] and
+            .rcon.enable == false
+          ' "$SERVER_ROOT/config.json" >/dev/null
+          echo "PASS: Linux server package prepared; AMX and config verified. Server was not started."
