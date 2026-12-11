@@ -1,4 +1,4 @@
-#include <a_samp>
+#include <open.mp>
 
 #define DIALOG_RODNOI_CLIENT_TEST (32001)
 
