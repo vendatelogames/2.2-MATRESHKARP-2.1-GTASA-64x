@@ -1,5 +1,5 @@
 # Pawn includes
 
-Only the standard `a_samp.inc` is required by the bootstrap gamemode.
+The bootstrap uses the server runtime's standard `a_samp.inc` plus the project-owned includes under `rodnoi/`.
 
-Additional includes and plugins will be pinned only after the exact target server runtime and Pawn compiler are confirmed. Planned systems may require MySQL, streamer, sscanf and command-processing libraries, but the project must not copy arbitrary versions from unrelated SA-MP distributions.
+Configure the Pawn compiler include path to include both this directory and the exact server distribution's standard include directory. Additional third-party includes and plugins will be pinned only after the target CRMP runtime and compiler are confirmed.
