@@ -65,12 +65,17 @@ References:
 
 Keep the initial test server plugin-free. Do not add MySQL, streamer, voice or other native plugins until the base handshake and gameplay RPCs work. Then pin versions only after confirming that the plugin ABI matches the chosen runtime and host OS.
 
-## Smoke-test gamemode\n\nA plugin-free test gamemode is available at \\`tests/launcher_smoke.pwn\\`. It checks connection callback, standard input dialog rendering/response, cancellation, spawn and chat command callbacks. Use it before compiling or enabling the full roleplay gamemode. Instructions are in \\`tests/README.md\\`.\n\n## Required validation matrix
+## Smoke-test gamemode
+
+A plugin-free test gamemode is available at `tests/launcher_smoke.pwn`. It checks connection callback, standard input dialog rendering/response, cancellation, spawn and chat command callbacks. Use it before compiling or enabling the full roleplay gamemode. Instructions are in `tests/README.md`.
+
+## Required validation matrix
 
 Do not mark the server runtime as compatible until all checks pass:
 
 1. Server starts from a clean directory with only the selected runtime and the minimal compiled gamemode.
-2. The Android client connects using its existing launcher flow and reaches the server's player-connect callback.\n3. Run \\`tests/launcher_smoke.pwn\\` and confirm its dialog, response, spawn and command checks.
+2. The Android client connects using its existing launcher flow and reaches the server's player-connect callback.
+3. Run `tests/launcher_smoke.pwn` and confirm its dialog, response, spawn and command checks.
 4. Server name, join, chat, client messages and standard dialogs render correctly.
 5. A dialog response reaches `OnDialogResponse` with the expected dialog ID, button, list item and input.
 6. Character class selection and spawn complete without a stuck loading screen.
