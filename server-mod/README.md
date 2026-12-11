@@ -33,21 +33,31 @@ Both bootstrap paths require a separate empty destination. Review the resulting 
 
 See [tests/README.md](tests/README.md) for the phone test sequence.
 
-## Structure
+## Standard server folders
+
+The repository now contains the familiar SA-MP/open.mp directory set:
 
     server-mod/
-      gamemodes/rodnoi.pwn
-      include/rodnoi/core.inc
-      include/rodnoi/player.inc
-      sql/migrations/001_initial_schema.sql
-      tests/launcher_smoke.pwn
-      deploy/config.smoke.json
-      deploy/prepare-smoke-server.ps1
-      deploy/setup-smoke-server-linux.sh
-      compile-pawn.ps1
-      setup-smoke-server.ps1
-      ARCHITECTURE.md
-      COMPATIBILITY.md
+      gamemodes/
+      pawno/
+        include/
+      include/
+        rodnoi/
+      filterscripts/
+      scriptfiles/
+        data/
+        logs/
+      sql/
+        migrations/
+
+- `gamemodes/`: Pawn source and AMX entry points.
+- `pawno/`: compiler workspace placeholder. Use the pinned open.mp compiler and matching standard includes; compiler binaries are not committed.
+- `include/`: RODNOI-specific Pawn modules.
+- `filterscripts/`: reserved; no filterscripts are loaded in the first compatibility test.
+- `scriptfiles/`: runtime file-I/O folder. No player data is stored there yet.
+- `sql/`: database migrations.
+
+A ready-to-extract project layout ZIP with all five folders and the two CI-built AMX files is available as the `RODNOI_RP_Server_Kit` package. It contains the smoke-test `config.json`; it does not bundle the open.mp server executable.
 
 ## Development rules
 
