@@ -1,0 +1,62 @@
+name: RODNOI Pawn compile
+
+on:
+  pull_request:
+    paths:
+      - "server-mod/**"
+      - ".github/workflows/rodnoi-pawn-compile.yml"
+  push:
+    branches:
+      - main
+      - rodnoi-rp-modern
+    paths:
+      - "server-mod/**"
+      - ".github/workflows/rodnoi-pawn-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-pawn:
+    name: Compile Pawn against pinned open.mp release
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download open.mp server package
+        shell: pwsh
+        run: |
+          $Version = "v1.6.7.3218"
+          $Archive = Join-Path $env:RUNNER_TEMP "open.mp-win-x86.zip"
+          $Destination = Join-Path $env:RUNNER_TEMP "open.mp-server"
+          $Url = "https://github.com/openmultiplayer/open.mp/releases/download/$Version/open.mp-win-x86.zip"
+          Invoke-WebRequest -Uri $Url -OutFile $Archive
+          Expand-Archive -Path $Archive -DestinationPath $Destination -Force
+          $PawnCompiler = Get-ChildItem -Path $Destination -Recurse -Filter "pawncc.exe" | Select-Object -First 1
+          if (-not $PawnCompiler) {
+            throw "pawncc.exe was not found in the pinned open.mp package."
+          }
+          $RuntimeInclude = Join-Path $PawnCompiler.DirectoryName "include"
+          if (-not (Test-Path (Join-Path $RuntimeInclude "open.mp.inc"))) {
+            $RuntimeInclude = Get-ChildItem -Path $Destination -Recurse -Filter "open.mp.inc" | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
+          }
+          if (-not $RuntimeInclude -or -not (Test-Path (Join-Path $RuntimeInclude "open.mp.inc"))) {
+            throw "open.mp.inc was not found in the pinned open.mp package."
+          }
+          "PAWN_COMPILER=$($PawnCompiler.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "OPENMP_INCLUDE=$RuntimeInclude" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile smoke-test and main gamemode
+        shell: pwsh
+        run: |
+          ./server-mod/compile-pawn.ps1 -PawnCompiler "$env:PAWN_COMPILER" -RuntimeInclude "$env:OPENMP_INCLUDE" -TreatWarningsAsErrors
+
+      - name: Upload compiled AMX files
+        uses: actions/upload-artifact@v4
+        with:
+          name: rodnoi-pawn-amx
+          path: server-mod/build/*.amx
+          if-no-files-found: error
+          retention-days: 7
