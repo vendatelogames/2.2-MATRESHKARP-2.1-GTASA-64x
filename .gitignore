@@ -29,3 +29,7 @@ keystore.properties
 # Local build outputs
 /app/build/
 /app/.cxx/
+
+# Generated Pawn build outputs
+/server-mod/build/
+*.amx
