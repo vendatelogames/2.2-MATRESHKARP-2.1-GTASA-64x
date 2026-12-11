@@ -52,7 +52,7 @@ The repository now contains the familiar SA-MP/open.mp directory set:
 
 - `gamemodes/`: Pawn source and AMX entry points.
 - `pawno/`: compiler workspace placeholder. Use the pinned open.mp compiler and matching standard includes; compiler binaries are not committed.
-- `include/`: RODNOI-specific Pawn modules (`core`, `player`, `world`, `commands`).
+- `include/`: RODNOI-specific Pawn modules (`core`, `player`, `world`, `chat`, `commands`).
 - `filterscripts/`: reserved; no filterscripts are loaded in the first compatibility test.
 - `scriptfiles/`: runtime file-I/O folder. No player data is stored there yet.
 - `sql/`: database migrations.
@@ -71,7 +71,7 @@ A ready-to-extract project layout ZIP with all five folders and the two CI-built
 
 ## Current implementation status
 
-- The modular gamemode now has session-only player data, a starter Los Santos spawn, and `/help`, `/stats`, `/id`, `/spawn` commands.
+- The modular gamemode now has session-only player data, a starter Los Santos spawn, local proximity chat (25-metre range), `/me`, `/do`, `/b`, `/help`, `/stats`, `/id` and `/spawn` commands.
 - These profile values are temporary and intentionally reset on disconnect; they are not account or character persistence.
 - The plugin-free client smoke-test gamemode remains separate from the main development gamemode.
 - No database adapter or permanent account/character storage is enabled yet.
