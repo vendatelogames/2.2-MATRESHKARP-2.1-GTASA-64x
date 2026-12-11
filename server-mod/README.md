@@ -12,11 +12,24 @@ Read [COMPATIBILITY.md](COMPATIBILITY.md) before selecting server binaries or th
 
 GitHub Actions compiles both Pawn entry points against the pinned open.mp compiler and treats warnings as errors. The workflow uploads temporary AMX test artifacts; it does not create a production server or publish a launcher APK.
 
-For a local Windows test package, run the bootstrap in an empty, separate folder:
+### Windows VPS
 
-    .\\server-mod\\setup-smoke-server.ps1 -DestinationPath D:\\RODNOI-SMOKE
+Run the bootstrap in a new, empty folder:
 
-The script downloads the official open.mp archive, verifies its SHA-256, compiles the test and main gamemode, extracts an isolated server, backs up the package's default config, and installs the smoke-test config and AMX. Review the configuration before starting the server.
+    .\server-mod\setup-smoke-server.ps1 -DestinationPath D:\RODNOI-SMOKE
+
+It downloads the official open.mp Windows package, verifies SHA-256, compiles the test and main gamemode, extracts an isolated server, backs up the package's default config, and installs the smoke-test config and AMX.
+
+### Linux VPS (Ubuntu/Debian)
+
+Download `launcher_smoke.amx` from the latest successful **rodnoi-pawn-amx** GitHub Actions artifact, then copy it to the Linux host. From the checked-out repository root run:
+
+    chmod +x server-mod/deploy/setup-smoke-server-linux.sh
+    ./server-mod/deploy/setup-smoke-server-linux.sh /opt/rodnoi-smoke /path/to/launcher_smoke.amx
+
+The Linux bootstrap downloads the official open.mp Linux archive, verifies its published SHA-256 digest, and prepares an isolated server folder. It does not install system packages or start the server. Follow the official open.mp Linux guide for 32-bit runtime dependencies before starting it.
+
+Both bootstrap paths require a separate empty destination. Review the resulting `config.json`, open inbound **UDP 2093** in the OS and provider firewalls, and start the server manually. Never run the smoke bootstrap against the production server directory.
 
 See [tests/README.md](tests/README.md) for the phone test sequence.
 
@@ -30,6 +43,7 @@ See [tests/README.md](tests/README.md) for the phone test sequence.
       tests/launcher_smoke.pwn
       deploy/config.smoke.json
       deploy/prepare-smoke-server.ps1
+      deploy/setup-smoke-server-linux.sh
       compile-pawn.ps1
       setup-smoke-server.ps1
       ARCHITECTURE.md
