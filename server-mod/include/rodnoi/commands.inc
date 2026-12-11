@@ -3,6 +3,8 @@
 #endif
 #define _RODNOI_COMMANDS_INCLUDED
 
+#include <rodnoi/chat>
+
 #define DIALOG_RODNOI_HELP (32100)
 #define DIALOG_RODNOI_STATS (32101)
 
@@ -54,6 +56,11 @@ stock RodnoiCommands_OnPlayerCommandText(playerid, const cmdtext[])
     if (!RodnoiPlayer_IsConnected(playerid))
     {
         return 0;
+    }
+
+    if (RodnoiChat_HandleCommand(playerid, cmdtext))
+    {
+        return 1;
     }
 
     if (!strcmp(cmdtext, "/help", true))
