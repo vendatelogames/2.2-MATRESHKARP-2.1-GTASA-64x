@@ -7,7 +7,7 @@ This test is intentionally plugin-free. It isolates the base SA-MP 0.3.7 handsha
 1. Install a current PowerShell 7+ environment.
 2. Run the bootstrap from the repository root:
 
-       .\\server-mod\\setup-smoke-server.ps1 -DestinationPath D:\\RODNOI-SMOKE
+       .\server-mod\setup-smoke-server.ps1 -DestinationPath D:\RODNOI-SMOKE
 
 3. The script downloads the pinned open.mp v1.6.7.3218 Windows package and verifies the archive checksum before extracting it.
 4. It compiles `launcher_smoke.pwn` and `rodnoi.pwn` with warnings treated as errors, then installs only `launcher_smoke.amx` as the test gamemode.
@@ -15,7 +15,23 @@ This test is intentionally plugin-free. It isolates the base SA-MP 0.3.7 handsha
 6. Allow inbound **UDP 2093** in the test host firewall and any VPS/provider firewall. Do not expose RCON; it is disabled.
 7. Start `omp-server.exe` manually from the isolated test folder and retain its console output/log.
 
-Do not run this test on the production server folder. The bootstrap requires an empty destination folder and never edits the Android launcher.
+## Prepare a Linux test server (Ubuntu/Debian)
+
+1. Download the latest successful `rodnoi-pawn-amx` artifact from the repository's [GitHub Actions runs](https://github.com/vendatelogames/2.2-MATRESHKARP-2.1-GTASA-64x/actions). Extract `launcher_smoke.amx`.
+2. Copy the repository's `server-mod/deploy` folder (including `config.smoke.json` and `setup-smoke-server-linux.sh`) and the AMX file to the Linux host, or run the script from a checkout of this branch.
+3. Ensure `curl`, `sha256sum`, `tar`, `find`, `cp` and `chmod` are installed.
+4. From the repository root, prepare a new empty directory:
+
+       chmod +x server-mod/deploy/setup-smoke-server-linux.sh
+       ./server-mod/deploy/setup-smoke-server-linux.sh /opt/rodnoi-smoke /path/to/launcher_smoke.amx
+
+5. The script verifies the official open.mp v1.6.7.3218 Linux archive digest, extracts it into the isolated destination, backs up the shipped config and installs the test config and AMX. It does not start the server.
+6. Follow the official [open.mp Linux server guide](https://open.mp/docs/server/LinuxServerInstallation) for required 32-bit runtime libraries. Open inbound **UDP 2093** in the Linux firewall and the VPS/provider firewall.
+7. Review the generated `config.json`, then start manually from the server folder printed by the setup script:
+
+       ./omp-server
+
+Keep the output/log. Do not run this test against a production folder. The bootstrap requires an empty destination and never edits the Android launcher.
 
 ## Connect the phone
 
