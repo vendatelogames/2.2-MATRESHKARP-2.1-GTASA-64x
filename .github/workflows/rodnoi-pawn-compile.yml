@@ -93,3 +93,41 @@ jobs:
           path: server-mod/build/*.amx
           if-no-files-found: error
           retention-days: 7
+
+  validate-linux-bootstrap:
+    name: Validate Linux smoke-server bootstrap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate script and smoke configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash -n server-mod/deploy/setup-smoke-server-linux.sh
+          jq -e '
+            .network.allow_037_clients == true and
+            .network.use_omp_encryption == false and
+            .network.port == 2093 and
+            .pawn.main_scripts == ["launcher_smoke 1"] and
+            .pawn.legacy_plugins == [] and
+            .rcon.enable == false
+          ' server-mod/deploy/config.smoke.json >/dev/null
+          echo "PASS: Linux bootstrap syntax and smoke configuration are valid."
+
+      - name: Verify pinned official Linux archive
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          VERSION="v1.6.7.3218"
+          ASSET="open.mp-linux-x86.tar.gz"
+          EXPECTED_SHA256="0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329"
+          URL="https://github.com/openmultiplayer/open.mp/releases/download/$VERSION/$ASSET"
+          ARCHIVE="$RUNNER_TEMP/$ASSET"
+          curl --fail --location --retry 3 --retry-delay 1 "$URL" --output "$ARCHIVE"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$ARCHIVE" | sha256sum --check -
+          grep -Fq "$EXPECTED_SHA256" server-mod/deploy/setup-smoke-server-linux.sh
+          tar -tzf "$ARCHIVE" > "$RUNNER_TEMP/openmp-linux-files.txt"
+          grep -Eq '(^|/)omp-server$' "$RUNNER_TEMP/openmp-linux-files.txt"
+          echo "PASS: official Linux archive digest and server executable path verified."
