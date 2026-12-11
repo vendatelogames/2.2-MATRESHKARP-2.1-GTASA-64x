@@ -65,20 +65,20 @@ References:
 
 Keep the initial test server plugin-free. Do not add MySQL, streamer, voice or other native plugins until the base handshake and gameplay RPCs work. Then pin versions only after confirming that the plugin ABI matches the chosen runtime and host OS.
 
-## Required validation matrix
+## Smoke-test gamemode\n\nA plugin-free test gamemode is available at \\`tests/launcher_smoke.pwn\\`. It checks connection callback, standard input dialog rendering/response, cancellation, spawn and chat command callbacks. Use it before compiling or enabling the full roleplay gamemode. Instructions are in \\`tests/README.md\\`.\n\n## Required validation matrix
 
 Do not mark the server runtime as compatible until all checks pass:
 
 1. Server starts from a clean directory with only the selected runtime and the minimal compiled gamemode.
-2. The Android client connects using its existing launcher flow and reaches the server's player-connect callback.
-3. Server name, join, chat, client messages and standard dialogs render correctly.
-4. A dialog response reaches `OnDialogResponse` with the expected dialog ID, button, list item and input.
-5. Character class selection and spawn complete without a stuck loading screen.
-6. On-foot, passenger and vehicle synchronization work in both directions.
-7. Server restart, intentional disconnect, reconnect and invalid server password behave predictably.
-8. No custom packet is sent unless the corresponding client handler has been validated.
-9. Run on both `armeabi-v7a` and `arm64-v8a` Android builds, plus an older API 26/27 device if those devices remain supported.
-10. Capture server logs and Android logcat for every failed test; fix the root cause before adding gameplay features.
+2. The Android client connects using its existing launcher flow and reaches the server's player-connect callback.\n3. Run \\`tests/launcher_smoke.pwn\\` and confirm its dialog, response, spawn and command checks.
+4. Server name, join, chat, client messages and standard dialogs render correctly.
+5. A dialog response reaches `OnDialogResponse` with the expected dialog ID, button, list item and input.
+6. Character class selection and spawn complete without a stuck loading screen.
+7. On-foot, passenger and vehicle synchronization work in both directions.
+8. Server restart, intentional disconnect, reconnect and invalid server password behave predictably.
+9. No custom packet is sent unless the corresponding client handler has been validated.
+10. Run on both `armeabi-v7a` and `arm64-v8a` Android builds, plus an older API 26/27 device if those devices remain supported.
+11. Capture server logs and Android logcat for every failed test; fix the root cause before adding gameplay features.
 
 ## Release gate
 
