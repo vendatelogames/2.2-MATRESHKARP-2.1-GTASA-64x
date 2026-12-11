@@ -1,12 +1,14 @@
 #include <a_samp>
+#include <rodnoi/core>
+#include <rodnoi/player>
 
 #define RODNOI_GAMEMODE_NAME "RODNOI RP | Development"
 
 main()
 {
     print("==============================================");
-    print(" RODNOI RP - server gamemode bootstrap");
-    print(" Environment: development");
+    print(" RODNOI RP - server gamemode");
+    print(" Modular Pawn foundation");
     print("==============================================");
 }
 
@@ -19,20 +21,26 @@ public OnGameModeInit()
     SetWeather(10);
     EnableStuntBonusForAll(false);
 
-    print("[RODNOI] Core bootstrap initialized.");
-    print("[RODNOI] No production systems are enabled yet.");
+    RodnoiCore_Init();
+    print("[RODNOI] Development gamemode loaded.");
     return 1;
 }
 
 public OnGameModeExit()
 {
+    RodnoiCore_Shutdown();
     print("[RODNOI] Gamemode shutdown.");
     return 1;
 }
 
 public OnPlayerConnect(playerid)
 {
-    SendClientMessage(playerid, 0xDCE6F2FF, "Welcome to RODNOI RP: development server.");
-    SendClientMessage(playerid, 0xAAB8C8FF, "Gameplay systems are under construction.");
+    RodnoiPlayer_OnConnect(playerid);
+    return 1;
+}
+
+public OnPlayerDisconnect(playerid, reason)
+{
+    RodnoiPlayer_OnDisconnect(playerid, reason);
     return 1;
 }
