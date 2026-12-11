@@ -32,7 +32,7 @@ public OnGameModeExit()
 
 public OnPlayerConnect(playerid)
 {
-    SendClientMessage(playerid, 0xDCE6F2FF, "RODNOI RP: сервер разработки.");
-    SendClientMessage(playerid, 0xAAB8C8FF, "Игровые системы находятся в разработке.");
+    SendClientMessage(playerid, 0xDCE6F2FF, "Welcome to RODNOI RP: development server.");
+    SendClientMessage(playerid, 0xAAB8C8FF, "Gameplay systems are under construction.");
     return 1;
 }
