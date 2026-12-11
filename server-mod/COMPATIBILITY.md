@@ -28,7 +28,8 @@ Source locations:
 - `app/src/main/cpp/samp/main.cpp`: JNI bridge from the Android activity to the native game networking client.
 - `app/src/main/cpp/samp/settings.h` and `settings.cpp`: client nickname, host, port and server password settings.
 - `app/src/main/cpp/samp/net/netrpc.cpp`: incoming server RPC parsing, including game initialization and dialogs.
-- `app/src/main/java/ru/edgar/space/SAMP.java`: Java-side game activity, dialog bridge and native connection method.\n- `app/src/main/java/ru/edgar/space/EdgarConectV2.java`: host and port used by `SAMP.connectEdgar()` for the native connection entry point.
+- `app/src/main/java/ru/edgar/space/SAMP.java`: Java-side game activity, dialog bridge and native connection method.
+- `app/src/main/java/ru/edgar/space/EdgarConectV2.java`: host and port used by `SAMP.connectEdgar()` for the native connection entry point.
 
 ## Important authentication boundary
 
@@ -45,7 +46,9 @@ Therefore:
 
 The client contains Java/native dialog support: it renders server dialogs and routes a player's response back to the native network client. This is the lowest-risk first authentication route because it does not require changing the launcher UI or its JNI interface.
 
-Do not change the configured host/port until the target test server is deployed and reachable. At that point, change only the endpoint values needed for the test, preserving the existing native libraries and launcher flow.\n\n## Custom client extensions
+Do not change the configured host/port until the target test server is deployed and reachable. At that point, change only the endpoint values needed for the test, preserving the existing native libraries and launcher flow.
+
+## Custom client extensions
 
 The client source contains custom code in addition to the standard 0.3.7 protocol, including a custom RakNet packet handler (packet ID 251) and project-specific asset/check logic.
 
