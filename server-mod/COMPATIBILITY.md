@@ -72,7 +72,7 @@ Keep the initial test server plugin-free. Do not add MySQL, streamer, voice or o
 
 ## Smoke-test gamemode
 
-A plugin-free test gamemode is available at `tests/launcher_smoke.pwn`. It checks connection callback, standard input dialog rendering/response, cancellation, spawn and chat command callbacks. Use it before compiling or enabling the full roleplay gamemode. Instructions are in `tests/README.md`.
+A plugin-free test gamemode is available at `tests/launcher_smoke.pwn`. It checks connection callback, standard input dialog rendering/response, cancellation, spawn and chat command callbacks. The isolated open.mp test package is prepared by `setup-smoke-server.ps1`, which pins the runtime version and verifies the release archive SHA-256 before extraction. Instructions are in `tests/README.md`.
 
 ## Required validation matrix
 
