@@ -1,48 +1,3 @@
-// Release signing is loaded from an untracked keystore.properties file or environment variables.
-// Never commit a keystore or signing passwords to the repository.
-def signingProperties = new Properties()
-def signingPropertiesFile = rootProject.file("keystore.properties")
-if (signingPropertiesFile.exists()) {
-    signingPropertiesFile.withInputStream { signingProperties.load(it) }
-}
-
-def signingValue = { String key ->
-    System.getenv(key) ?: project.findProperty(key) ?: signingProperties.getProperty(key)
-}
-
-def releaseStoreFilePath = signingValue("RODNOI_RELEASE_STORE_FILE")
-def releaseStorePassword = signingValue("RODNOI_RELEASE_STORE_PASSWORD")
-def releaseKeyAlias = signingValue("RODNOI_RELEASE_KEY_ALIAS")
-def releaseKeyPassword = signingValue("RODNOI_RELEASE_KEY_PASSWORD")
-def releaseSigningConfigured = [
-        releaseStoreFilePath,
-        releaseStorePassword,
-        releaseKeyAlias,
-        releaseKeyPassword
-].every { it != null && !it.toString().trim().isEmpty() }
-def releaseStoreFile = releaseStoreFilePath ? rootProject.file(releaseStoreFilePath) : null
-
-/*
-   - Монолог по подключению FB
-   - Сначало создай тут свой ключ и создай проект и введи туда  SHA 1 и SHA 245 вроде
-   - Узнать можно через Gradle->Tasks->android->signingReport
-   - Далее создай значение в RemoteConfig api1Link (String)
-   - Само значение https://raw.githubusercontent.com/edgardevwork/space-json-php/main/api/api1.php
-   - Далее создай просто Realtime Database в Rules в пиши это
-   -  {
-   -  "rules": {
-   -    ".read": "true",  // 2025-2-17
-   -    ".write": "auth != null",  // 2025-2-17
-   -     }
-   -  }
-   - После чего создай Authentication в Sign-in method Укажи методы google и email
-   - В MainActivity в onClickAuthVk() в строке bundle2.putInt("vk_app_id", 51874098);
-   - Укажи свой ид апк который ты создал в vk dev
-   - На этом все спасибо!
-   - Подпишись пж на t.me/edgar_gamedev
-   -
-   - Актуальный гит хаб https://github.com/edgardevwork
- */
 plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
@@ -50,16 +5,6 @@ plugins {
 }
 
 android {
-    signingConfigs {
-        if (releaseSigningConfigured) {
-            release {
-                storeFile releaseStoreFile
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
-            }
-        }
-    }
     compileSdk 34
     allprojects {repositories {maven { url 'https://maven.aliyun.com/repository/jcenter' }}}
     namespace 'ru.edgar.space'
@@ -120,12 +65,7 @@ android {
             jniDebuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (releaseSigningConfigured) {
-                signingConfig signingConfigs.release
-            } else {
-                // The release task is guarded below and will fail before packaging.
-                signingConfig null
-            }
+            // Release is packaged unsigned and signed by scripts/build-release.ps1.
         }
         all{
             multiDexEnabled true
@@ -199,21 +139,19 @@ dependencies {
     implementation 'com.bytedance.android:shadowhook:1.0.9'
 }
 
-tasks.register("verifyReleaseSigningConfig") {
+tasks.register("verifyReleasePackagingMode") {
     doLast {
-        if (!releaseSigningConfigured) {
+        if (!project.hasProperty("rodnoiAllowUnsignedRelease") ||
+                project.property("rodnoiAllowUnsignedRelease").toString() != "true") {
             throw new GradleException(
-                    "Release signing is not configured. Add keystore.properties locally or set RODNOI_RELEASE_* environment variables."
+                    "Use scripts/build-release.ps1. It builds the Release APK and signs it with the configured certificate lineage."
             )
-        }
-        if (releaseStoreFile == null || !releaseStoreFile.isFile()) {
-            throw new GradleException("Release keystore file was not found at the configured path.")
         }
     }
 }
 
 tasks.configureEach { task ->
     if (task.name == "packageRelease" || task.name == "bundleRelease") {
-        task.dependsOn("verifyReleaseSigningConfig")
+        task.dependsOn("verifyReleasePackagingMode")
     }
 }
