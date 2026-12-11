@@ -13,3 +13,23 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Signing material and local release secrets
+keystore.properties
+/secrets/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+*.pem
+*.der
+*.bin
+
+# Local build outputs
+/app/build/
+/app/.cxx/
+
+# Generated Pawn build outputs
+/server-mod/build/
+*.amx

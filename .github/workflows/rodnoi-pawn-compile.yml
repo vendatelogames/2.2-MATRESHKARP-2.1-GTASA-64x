@@ -1,0 +1,152 @@
+name: RODNOI Pawn compile
+
+on:
+  pull_request:
+    paths:
+      - "server-mod/**"
+      - ".github/workflows/rodnoi-pawn-compile.yml"
+  push:
+    branches:
+      - main
+      - rodnoi-rp-modern
+    paths:
+      - "server-mod/**"
+      - ".github/workflows/rodnoi-pawn-compile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile-pawn:
+    name: Compile Pawn against pinned open.mp release
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download open.mp server package
+        shell: pwsh
+        run: |
+          $Version = "v1.6.7.3218"
+          $Archive = Join-Path $env:RUNNER_TEMP "open.mp-win-x86.zip"
+          $Destination = Join-Path $env:RUNNER_TEMP "open.mp-server"
+          $Url = "https://github.com/openmultiplayer/open.mp/releases/download/$Version/open.mp-win-x86.zip"
+          Invoke-WebRequest -Uri $Url -OutFile $Archive
+          $ExpectedSha256 = "DB44B6CEDC78E79FA4C7470EC81186AD9E880AD34529AE78FDDFEA70EC603223"
+          $ActualSha256 = (Get-FileHash -Path $Archive -Algorithm SHA256).Hash.ToUpperInvariant()
+          if ($ActualSha256 -ne $ExpectedSha256) { throw "open.mp release archive SHA-256 mismatch." }
+          Expand-Archive -Path $Archive -DestinationPath $Destination -Force
+          $PawnCompiler = Get-ChildItem -Path $Destination -Recurse -Filter "pawncc.exe" | Select-Object -First 1
+          if (-not $PawnCompiler) {
+            throw "pawncc.exe was not found in the pinned open.mp package."
+          }
+          $RuntimeInclude = Join-Path $PawnCompiler.DirectoryName "include"
+          if (-not (Test-Path (Join-Path $RuntimeInclude "open.mp.inc"))) {
+            $RuntimeInclude = Get-ChildItem -Path $Destination -Recurse -Filter "open.mp.inc" | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
+          }
+          if (-not $RuntimeInclude -or -not (Test-Path (Join-Path $RuntimeInclude "open.mp.inc"))) {
+            throw "open.mp.inc was not found in the pinned open.mp package."
+          }
+          "PAWN_COMPILER=$($PawnCompiler.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "OPENMP_INCLUDE=$RuntimeInclude" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "RODNOI_EXPECTED_OPENMP_SHA256=$ExpectedSha256" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Validate smoke server configuration
+        shell: pwsh
+        run: |
+          $ExpectedSha256 = $env:RODNOI_EXPECTED_OPENMP_SHA256
+          $Config = Get-Content "./server-mod/deploy/config.smoke.json" -Raw | ConvertFrom-Json
+          if ($Config.network.allow_037_clients -ne $true) { throw "SA-MP 0.3.7 compatibility must be enabled." }
+          if ($Config.network.use_omp_encryption -ne $false) { throw "The bundled legacy client test requires the default non-OMP encryption path." }
+          if ($Config.network.port -ne 2093) { throw "Smoke config port must match the current launcher client port (2093)." }
+          if ($Config.pawn.main_scripts.Count -ne 1 -or $Config.pawn.main_scripts[0] -ne "launcher_smoke 1") { throw "Smoke config must load launcher_smoke only." }
+          if ($Config.pawn.legacy_plugins.Count -ne 0) { throw "The first compatibility test must not load third-party plugins." }
+          Write-Host "PASS: open.mp smoke configuration is valid."
+
+          $SetupScript = Get-Content "./server-mod/setup-smoke-server.ps1" -Raw
+          $HashMatch = [regex]::Match($SetupScript, '\$ExpectedSha256\s*=\s*"([A-F0-9\s]+)"')
+          if (-not $HashMatch.Success) { throw "Pinned archive checksum is missing from setup script." }
+          $SetupHash = $HashMatch.Groups[1].Value -replace "\s", ""
+          if ($SetupHash -ne $ExpectedSha256) { throw "Setup script checksum differs from the official pinned package checksum." }
+
+          Get-ChildItem "./server-mod" -Recurse -Filter "*.ps1" | ForEach-Object {
+            $Tokens = $null
+            $ParseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$Tokens, [ref]$ParseErrors) | Out-Null
+            if ($ParseErrors.Count -gt 0) {
+              $ParseErrors | Format-List | Out-String | Write-Host
+              throw "PowerShell syntax validation failed: $($_.FullName)"
+            }
+          }
+          Write-Host "PASS: PowerShell scripts parse without syntax errors."
+
+      - name: Compile smoke-test and main gamemode
+        shell: pwsh
+        run: |
+          ./server-mod/compile-pawn.ps1 -PawnCompiler "$env:PAWN_COMPILER" -RuntimeInclude "$env:OPENMP_INCLUDE" -TreatWarningsAsErrors
+
+      - name: Upload compiled AMX files
+        uses: actions/upload-artifact@v4
+        with:
+          name: rodnoi-pawn-amx
+          path: server-mod/build/*.amx
+          if-no-files-found: error
+          retention-days: 7
+
+  validate-linux-bootstrap:
+    name: Validate Linux smoke-server bootstrap end to end
+    runs-on: ubuntu-latest
+    needs: compile-pawn
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate script and smoke configuration
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash -n server-mod/deploy/setup-smoke-server-linux.sh
+          jq -e '
+            .network.allow_037_clients == true and
+            .network.use_omp_encryption == false and
+            .network.port == 2093 and
+            .pawn.main_scripts == ["launcher_smoke 1"] and
+            .pawn.legacy_plugins == [] and
+            .rcon.enable == false
+          ' server-mod/deploy/config.smoke.json >/dev/null
+          EXPECTED_SHA256="0f7bfe70bb68ea780fe24a910b69412046e53d10feb65a9d4a9de8ff1f7f1329"
+          grep -Fq "$EXPECTED_SHA256" server-mod/deploy/setup-smoke-server-linux.sh
+          echo "PASS: Linux bootstrap syntax, release pin and smoke configuration are valid."
+
+      - name: Download compiled smoke-test AMX
+        uses: actions/download-artifact@v4
+        with:
+          name: rodnoi-pawn-amx
+          path: ${{ runner.temp }}/rodnoi-pawn-amx
+
+      - name: Prepare isolated Linux smoke server
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          DESTINATION="$RUNNER_TEMP/rodnoi-linux-smoke"
+          AMX_PATH="$RUNNER_TEMP/rodnoi-pawn-amx/launcher_smoke.amx"
+          test -s "$AMX_PATH"
+          test ! -e "$DESTINATION"
+
+          bash server-mod/deploy/setup-smoke-server-linux.sh "$DESTINATION" "$AMX_PATH"
+
+          SERVER_BINARY="$(find "$DESTINATION" -type f -name omp-server -print -quit)"
+          test -n "$SERVER_BINARY"
+          test -x "$SERVER_BINARY"
+          SERVER_ROOT="$(dirname -- "$SERVER_BINARY")"
+          test -s "$SERVER_ROOT/gamemodes/launcher_smoke.amx"
+          cmp "$AMX_PATH" "$SERVER_ROOT/gamemodes/launcher_smoke.amx"
+          jq -e '
+            .network.allow_037_clients == true and
+            .network.use_omp_encryption == false and
+            .network.port == 2093 and
+            .pawn.main_scripts == ["launcher_smoke 1"] and
+            .rcon.enable == false
+          ' "$SERVER_ROOT/config.json" >/dev/null
+          echo "PASS: Linux server package prepared; AMX and config verified. Server was not started."
