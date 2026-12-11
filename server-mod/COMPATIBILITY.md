@@ -4,7 +4,7 @@
 
 This document records protocol details verified in the launcher repository. It is not a claim that a server build has already been tested against a phone.
 
-**Initial server runtime candidate: open.mp in SA-MP 0.3.7 compatibility mode.** Do not move this candidate to production until the test matrix below passes with the actual APK. A vanilla SA-MP 0.3.7 server is a fallback comparison target, not a reason to guess at plugin compatibility.
+**Initial server runtime candidate: open.mp v1.6.7.3218 in SA-MP 0.3.7 compatibility mode.** This was the latest official release found on 11 December 2026; choose the platform archive that matches the actual host OS. Set `network.allow_037_clients` explicitly to `true`. Do not move this candidate to production until the test matrix below passes with the actual APK. A vanilla SA-MP 0.3.7 server is a fallback comparison target, not a reason to guess at plugin compatibility.
 
 ## Facts verified in the client source
 
@@ -63,6 +63,8 @@ The official open.mp FAQ states that the server accepts SA-MP clients, and open.
 This makes open.mp a sensible test candidate for the first isolated server, but it does not prove compatibility with every custom extension in this mobile client.
 
 References:
+- https://github.com/openmultiplayer/open.mp/releases (v1.6.7.3218, published 14 October 2026)
+- https://open.mp/downloads/server
 - https://open.mp/docs/faq
 - https://open.mp/fa/blog/server-beta-9
 
