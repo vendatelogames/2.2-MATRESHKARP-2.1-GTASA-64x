@@ -1,5 +1,7 @@
-# SQL schema
+# RODNOI RP SQL
 
-Versioned database migrations for the new RODNOI RP server will live here.
+Database migrations live in `migrations/` and are applied in ascending numeric order.
 
-The first migration will be designed together with the account and character modules. Database credentials belong in local server configuration or secret storage, never in committed SQL files.
+- `001_initial_schema.sql`: accounts, character slots and revocable launcher sessions.
+
+Use a dedicated least-privilege database user. Back up the database before migrations. Never commit production credentials, database dumps, passwords or raw session tokens.
